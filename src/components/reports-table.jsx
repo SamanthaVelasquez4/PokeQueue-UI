@@ -1,5 +1,7 @@
 "use client"
 
+import { Trash2 } from "lucide-react"
+import { Dialog } from "@/components/ui/dialog"
 import { useState, useEffect } from "react"
 import { Download, RefreshCw, ArrowUpDown } from "lucide-react"
 import { toast } from "sonner"
@@ -7,10 +9,12 @@ import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Skeleton } from "@/components/ui/skeleton"
 
-export default function ReportsTable({ reports, loading, onRefresh, onDownload }) {
+export default function ReportsTable({ reports, loading, onRefresh, onDownload, onDelete }) {
   const [refreshing, setRefreshing] = useState(false)
   const [sortedReports, setSortedReports] = useState([])
   const [sortDirection, setSortDirection] = useState("desc") // "desc" para descendente (más reciente primero)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [reportToDelete, setReportToDelete] = useState(null)
 
   // Ordenar los reportes cuando cambian o cuando cambia la dirección de ordenamiento
   useEffect(() => {
@@ -103,6 +107,27 @@ export default function ReportsTable({ reports, loading, onRefresh, onDownload }
     }
   }
 
+  // Abrir modal de confirmación
+  const handleDeleteClick = (report) => {
+    setReportToDelete(report)
+    setShowDeleteModal(true)
+  }
+
+  // Confirmar eliminación
+    const confirmDelete = async () => {
+      if (reportToDelete) {
+        await onDelete(getPropertyValue(reportToDelete, "reportId"));
+        setShowDeleteModal(false);
+        setReportToDelete(null);
+      }
+    }
+
+  // Cancelar eliminación
+  const cancelDelete = () => {
+    setShowDeleteModal(false)
+    setReportToDelete(null)
+  }
+
   return (
     <div className="overflow-x-auto">
       <div className="flex justify-between items-center mb-2">
@@ -153,7 +178,8 @@ export default function ReportsTable({ reports, loading, onRefresh, onDownload }
               <TableHead className="w-[200px]">
                 <div className="flex items-center">Updated</div>
               </TableHead>
-              <TableHead className="w-[80px]">Action</TableHead>
+              <TableHead className="w-[80px]">Download</TableHead>
+              <TableHead className="w-[80px]">Delete</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -182,6 +208,16 @@ export default function ReportsTable({ reports, loading, onRefresh, onDownload }
                       </Button>
                     )}
                   </TableCell>
+                  <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDeleteClick(report)}
+                          title="Eliminar reporte"
+                        >
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                    </TableCell>
                 </TableRow>
               ))
             ) : (
@@ -193,7 +229,22 @@ export default function ReportsTable({ reports, loading, onRefresh, onDownload }
             )}
           </TableBody>
         </Table>
+        
       )}
-    </div>
+      {showDeleteModal && (
+        <Dialog open={showDeleteModal} onOpenChange={cancelDelete}>
+          <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 shadow-lg max-w-sm w-full">
+              <h4 className="text-lg font-semibold mb-2">¿Eliminar reporte?</h4>
+              <p className="mb-4">¿Estás seguro de que deseas eliminar este reporte? Esta acción no se puede deshacer.</p>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={cancelDelete}>Cancelar</Button>
+                <Button variant="destructive" onClick={confirmDelete}>Eliminar</Button>
+              </div>
+            </div>
+          </div>
+        </Dialog>
+      )}
+    </div>  
   )
 }

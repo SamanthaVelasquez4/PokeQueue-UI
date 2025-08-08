@@ -10,7 +10,7 @@ import { AlertCircle } from 'lucide-react'
 import PokemonTypeSelector from "@/components/pokemon-type-selector"
 import ReportsTable from "@/components/reports-table"
 import { getPokemonTypes } from "@/services/pokemon-service"
-import { getReports, createReport } from "@/services/report-service"
+import { getReports, createReport, deleteReport} from "@/services/report-service"
 
 export default function PokemonReportsPage() {
   const [pokemonTypes, setPokemonTypes] = useState([])
@@ -20,6 +20,7 @@ export default function PokemonReportsPage() {
   const [creatingReport, setCreatingReport] = useState(false)
   const [error, setError] = useState(null)
   const [selectedType, setSelectedType] = useState("")
+  const [maxRecords, setMaxRecords] = useState("")
 
   // Cargar los tipos de Pokémon
   useEffect(() => {
@@ -79,8 +80,8 @@ export default function PokemonReportsPage() {
     try {
       setCreatingReport(true)
 
-      // Crear un nuevo reporte usando la API
-      await createReport(selectedType)
+      // Crear un nuevo reporte usando la API (agrega maxRecords si tu API lo soporta)
+      await createReport(selectedType, Number(maxRecords))
 
       // Mostrar notificación de éxito
       toast.success(`Se ha generado un nuevo reporte para el tipo ${selectedType}.`)
@@ -96,6 +97,22 @@ export default function PokemonReportsPage() {
       toast.error("No se pudo crear el reporte. Por favor, intenta de nuevo.")
 
       setCreatingReport(false)
+    }
+  }
+
+  //Borrar reporte
+  const onDelete = async (id) => {
+    try {
+      const result = await deleteReport(id);
+      if (result?.deleted) {
+        toast.success(result.message || "Reporte eliminado correctamente");
+        await loadReports();
+      } else {
+        toast.error(result?.message || "No se pudo eliminar el reporte");
+      }
+    } catch (error) {
+      toast.error("No se pudo eliminar el reporte");
+      throw error;
     }
   }
 
@@ -128,6 +145,8 @@ export default function PokemonReportsPage() {
                 selectedType={selectedType}
                 onTypeChange={setSelectedType}
                 loading={loadingTypes}
+                maxRecords={maxRecords}
+                onMaxRecordsChange={setMaxRecords}
               />
             </div>
             <div className="w-full md:w-1/3">
@@ -146,6 +165,7 @@ export default function PokemonReportsPage() {
             loading={loadingReports}
             onRefresh={handleRefreshTable}
             onDownload={handleDownloadCSV}
+            onDelete={onDelete}
           />
         </CardContent>
       </Card>

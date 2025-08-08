@@ -18,28 +18,53 @@ export async function getReports() {
     }
   }
 
-  export async function createReport(pokemonType) {
-    try {
-      const response = await fetch(`${settings.URL}/api/request`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          pokemon_type: pokemonType,
-        }),
-      })
-
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status} - ${response.statusText}`)
-      }
-
-      const data = await response.json()
-      console.log("API Response (POST):", data) // Para depurar la respuesta
-
-      return data
-    } catch (error) {
-      console.error("Error creating report:", error)
-      throw error
-    }
+export async function createReport(pokemonType, sample_size) {
+  if(sample_size==""){
+    sample_size = null
   }
+
+  try {
+    const response = await fetch(`${settings.URL}/api/request`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        pokemon_type: pokemonType,
+        sample_size: sample_size,
+        id_status: 1
+      }),
+    })
+
+    if (!response.ok) {
+      throw new Error(`Error: ${response.status} - ${response.statusText}`)
+    }
+
+    const data = await response.json()
+    console.log("API Response (POST):", data) // Para depurar la respuesta
+
+    return data
+  } catch (error) {
+    console.error("Error creating report:", error)
+    throw error
+  }
+}
+
+export async function deleteReport(id) {
+  try {
+    const response = await fetch(`${settings.URL}/api/report/${id}`, {
+      method: "DELETE",
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error: ${response.status} - ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log("API Response (DELETE):", data);
+    return data;
+  } catch (error) {
+    console.error("Error deleting report:", error);
+    throw error;
+  }
+}

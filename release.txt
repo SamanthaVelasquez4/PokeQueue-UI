@@ -1,0 +1,14 @@
+docker buildx build --platform linux/amd64 -t pokeui:latest . --load
+
+docker run -d -p 3000:3000 --name pokeui-container pokeui:latest
+
+docker rm -f pokeui
+
+az login
+az acr login --name acrpokequeuedoriandev
+
+docker tag pokeui:latest acrpokequeuedoriandev.azurecr.io/pokeui:latest
+docker tag pokeui:latest acrpokequeuedoriandev.azurecr.io/pokeui:0.1.0
+
+docker push acrpokequeuedoriandev.azurecr.io/pokeui:latest
+docker push acrpokequeuedoriandev.azurecr.io/pokeui:0.1.0
